@@ -1,0 +1,882 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>POO Academy — Become a Developer</title>
+<style>
+:root {
+  --bg: #0b1020;
+  --panel: #121a2e;
+  --panel2: #18233b;
+  --line: #283653;
+  --text: #edf3ff;
+  --muted: #9eacc7;
+  --cyan: #56d7e8;
+  --purple: #9b8cff;
+  --green: #57d69a;
+  --yellow: #ffd166;
+  --red: #ff758f;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: radial-gradient(circle at 80% 0%, #1a2850 0, transparent 34%), var(--bg);
+  color: var(--text);
+  font: 15px/1.5 Inter, Segoe UI, Arial, sans-serif;
+  min-height: 100vh;
+}
+button { font: inherit; cursor: pointer; border: 0; }
+.app { max-width: 1180px; margin: auto; padding: 24px; }
+header { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 28px; }
+.brand { display: flex; align-items: center; gap: 12px; }
+.logo {
+  width: 46px; height: 46px; border-radius: 14px;
+  background: linear-gradient(135deg, var(--cyan), var(--purple));
+  display: grid; place-items: center; color: #081323;
+  font-weight: 900; font-size: 21px; box-shadow: 0 8px 28px #56d7e833;
+}
+.brand h1 { font-size: 18px; line-height: 1.1; margin: 0; letter-spacing: .4px; }
+.brand small { color: var(--muted); }
+.top-actions { display: flex; align-items: center; gap: 10px; }
+.pill {
+  border: 1px solid var(--line); background: #111a2d;
+  padding: 8px 12px; border-radius: 999px; color: var(--muted); font-size: 13px;
+}
+.hero { display: grid; grid-template-columns: 1.5fr .8fr; gap: 18px; margin-bottom: 18px; }
+.panel {
+  background: linear-gradient(145deg, #151f36, #10182a);
+  border: 1px solid var(--line); border-radius: 20px; padding: 22px;
+  box-shadow: 0 12px 35px #0002;
+}
+.welcome { position: relative; overflow: hidden; }
+.welcome:after {
+  content: "</>"; position: absolute; right: 22px; bottom: -30px;
+  font-size: 150px; font-weight: 900; color: #ffffff08; pointer-events: none;
+}
+.eyebrow { color: var(--cyan); text-transform: uppercase; letter-spacing: 1.8px; font-size: 11px; font-weight: 800; }
+.welcome h2 { font-size: clamp(25px, 4vw, 38px); line-height: 1.12; margin: 10px 0; }
+.welcome p { color: var(--muted); max-width: 570px; margin: 0 0 18px; }
+.primary {
+  background: linear-gradient(100deg, #4bcddd, #8c83ff); color: #081323;
+  padding: 11px 17px; border-radius: 11px; font-weight: 800;
+  box-shadow: 0 7px 20px #56d7e833; transition: transform .15s, opacity .15s;
+}
+.primary:hover { transform: translateY(-1px); }
+.primary:active { transform: translateY(0); }
+.secondary {
+  background: #202d48; color: var(--text); padding: 10px 14px;
+  border-radius: 10px; border: 1px solid var(--line); transition: background .15s;
+}
+.secondary:hover { background: #28395b; }
+.stats { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.stat { background: #0e1729; border: 1px solid var(--line); border-radius: 14px; padding: 16px; }
+.stat span { display: block; color: var(--muted); font-size: 12px; }
+.stat strong { font-size: 25px; display: block; margin-top: 4px; }
+.stat em { font-style: normal; color: var(--cyan); font-size: 12px; }
+.progress-wrap { margin-top: 12px; }
+.progress-label { display: flex; justify-content: space-between; color: var(--muted); font-size: 12px; margin-bottom: 7px; }
+.bar { height: 9px; background: #26334d; border-radius: 99px; overflow: hidden; }
+.bar > i {
+  display: block; height: 100%; width: 0;
+  background: linear-gradient(90deg, var(--cyan), var(--purple));
+  border-radius: 99px; transition: width .35s;
+}
+.section-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; margin: 28px 0 13px; }
+.section-head h3 { margin: 0; font-size: 20px; }
+.section-head p { margin: 3px 0 0; color: var(--muted); font-size: 13px; }
+.modules { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+.module {
+  background: var(--panel); border: 1px solid var(--line); border-radius: 17px;
+  padding: 18px; display: flex; gap: 14px; align-items: flex-start; transition: .2s;
+}
+.module:hover:not(.locked) { transform: translateY(-2px); border-color: #52658b; }
+.module.locked { opacity: .55; }
+.module-icon {
+  width: 48px; height: 48px; flex: 0 0 48px; border-radius: 14px;
+  background: #1c3550; display: grid; place-items: center; font-size: 23px;
+}
+.module h4 { margin: 0 0 4px; font-size: 16px; }
+.module p { margin: 0; color: var(--muted); font-size: 13px; }
+.module-meta { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 13px; }
+.tag { font-size: 11px; color: var(--cyan); background: #163440; padding: 5px 8px; border-radius: 7px; }
+.module button { background: #263652; color: white; padding: 8px 12px; border-radius: 9px; font-size: 12px; font-weight: 700; }
+.module button:disabled { cursor: not-allowed; background: #20283a; color: #8390a8; }
+.bottom-grid { display: grid; grid-template-columns: 1.1fr .9fr; gap: 16px; margin-top: 18px; }
+.achievement-list { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+.achievement { border: 1px solid var(--line); background: #101a2c; border-radius: 12px; padding: 11px; text-align: center; }
+.achievement .medal { font-size: 25px; display: block; filter: grayscale(1); opacity: .45; }
+.achievement.earned .medal { filter: none; opacity: 1; }
+.achievement b { display: block; font-size: 12px; margin-top: 4px; }
+.achievement small { color: var(--muted); font-size: 10px; }
+.activity { color: var(--muted); font-size: 13px; margin: 0; padding-left: 18px; }
+.activity li { margin: 7px 0; }
+footer { text-align: center; color: #7584a1; font-size: 11px; padding: 28px 0 8px; }
+
+/* Modal & Quiz Styles */
+.modal {
+  position: fixed; inset: 0; background: #050914d9;
+  display: none; align-items: center; justify-content: center;
+  padding: 18px; z-index: 5; backdrop-filter: blur(4px);
+}
+.modal.show { display: flex; }
+.modal-card {
+  width: min(720px, 100%); max-height: 92vh; overflow-y: auto;
+  background: #121c31; border: 1px solid #344461; border-radius: 20px;
+  padding: 24px; box-shadow: 0 25px 80px #0009;
+}
+.modal-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.modal-top h2 { font-size: 22px; margin: 0; }
+.close { background: #25324c; color: white; border-radius: 99px; width: 36px; height: 36px; font-size: 18px; display: grid; place-items: center; }
+.close:hover { background: #334466; }
+.question-count { color: var(--cyan); font-size: 12px; font-weight: 800; letter-spacing: 1px; margin-top: 17px; }
+.question { font-size: 18px; font-weight: 700; margin: 9px 0 16px; }
+.code {
+  white-space: pre-wrap; background: #091222; border: 1px solid #263653;
+  border-radius: 12px; padding: 14px; color: #b9e8f2;
+  font: 13px/1.6 Consolas, Monaco, monospace; margin: 12px 0;
+}
+.options { display: grid; gap: 9px; }
+.option {
+  background: #1a2943; color: var(--text); border: 1px solid #304361;
+  border-radius: 11px; padding: 12px 15px; text-align: left; transition: all .15s;
+}
+.option:hover:not(:disabled) { border-color: var(--cyan); background: #1e3150; }
+.option.selected { border-color: var(--cyan); background: #153448; font-weight: 600; }
+.option.correct { border-color: var(--green) !important; background: #143629 !important; color: #b7f3d5 !important; }
+.option.wrong { border-color: var(--red) !important; background: #3a2030 !important; color: #ffd0d9 !important; }
+.feedback { display: none; margin-top: 14px; border-radius: 12px; padding: 13px; background: #1a2943; color: var(--muted); }
+.feedback.show { display: block; }
+.feedback.good { border: 1px solid #3a9f78; color: #b7f3d5; background: #0f2b20; }
+.feedback.bad { border: 1px solid #a64c66; color: #ffd0d9; background: #2d1622; }
+.modal-actions { display: flex; justify-content: space-between; gap: 10px; margin-top: 18px; }
+.modal-actions button:disabled { opacity: .4; cursor: not-allowed; transform: none; }
+.toast {
+  position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%);
+  background: #e4fbff; color: #071421; padding: 11px 17px; border-radius: 10px;
+  font-weight: 800; box-shadow: 0 8px 30px #0006; display: none; z-index: 10;
+}
+.toast.show { display: block; animation: pop .25s ease-out; }
+@keyframes pop { from { transform: translate(-50%, 10px); opacity: 0; } to { transform: translate(-50%, 0); opacity: 1; } }
+@media(max-width: 760px) {
+  .app { padding: 15px; }
+  .hero, .bottom-grid { grid-template-columns: 1fr; }
+  .modules { grid-template-columns: 1fr; }
+  .achievement-list { grid-template-columns: repeat(2, 1fr); }
+  header { align-items: flex-start; }
+  .top-actions { flex-direction: column; align-items: flex-end; }
+  .panel { padding: 18px; }
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="brand">
+      <div class="logo">&lt;/&gt;</div>
+      <div>
+        <h1>POO ACADEMY</h1>
+        <small>Become a Developer · 11.º ano</small>
+      </div>
+    </div>
+    <div class="top-actions">
+      <span class="pill">💻 Programação Orientada a Objetos</span>
+      <button class="secondary" id="resetBtn">Reiniciar progresso</button>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="panel welcome">
+      <div class="eyebrow">A tua jornada começa aqui</div>
+      <h2>Aprende POO.<br><span style="color:var(--cyan)">Sobe de nível.</span></h2>
+      <p>Completa 8 missões interativas, resolve desafios em Java e conquista o teu lugar como Software Architect!</p>
+      <button class="primary" id="startBtn">Continuar aprendizagem &nbsp;→</button>
+    </div>
+    <div class="panel">
+      <div class="stats">
+        <div class="stat"><span>EXPERIÊNCIA TOTAL</span><strong id="xp">0 XP</strong><em>⚡ Pontos acumulados</em></div>
+        <div class="stat"><span>NÍVEL ATUAL</span><strong id="level">Iniciante</strong><em id="levelNo">Nível 1</em></div>
+        <div class="stat"><span>MISSÕES CONCLUÍDAS</span><strong id="completed">0/8</strong><em>🎯 Continua!</em></div>
+        <div class="stat"><span>MEDALHAS</span><strong id="medalCount">0/8</strong><em>🏅 Conquistas</em></div>
+      </div>
+      <div class="progress-wrap">
+        <div class="progress-label"><span>Progresso para o próximo nível</span><b id="progressText">0 / 150 XP</b></div>
+        <div class="bar"><i id="progressBar"></i></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="section-head">
+    <div>
+      <h3>🗺️ Percurso de aprendizagem</h3>
+      <p>Oito missões para dominar completamente a POO em Java.</p>
+    </div>
+    <span class="pill">8 módulos · Java</span>
+  </div>
+
+  <section class="modules" id="modules"></section>
+
+  <section class="bottom-grid">
+    <div class="panel">
+      <div class="section-head" style="margin:0 0 14px">
+        <div>
+          <h3>🏅 Sala de conquistas</h3>
+          <p>As medalhas são desbloqueadas com a tua evolução.</p>
+        </div>
+      </div>
+      <div class="achievement-list" id="achievements"></div>
+    </div>
+    <div class="panel">
+      <div class="section-head" style="margin:0 0 10px">
+        <div>
+          <h3>📌 Atividade recente</h3>
+          <p>O teu percurso nesta academia.</p>
+        </div>
+      </div>
+      <ul class="activity" id="activity"></ul>
+    </div>
+  </section>
+
+  <footer>POO Academy · Recurso educativo gamificado · 11.º ano do Ensino Profissional de Informática</footer>
+</div>
+
+<!-- Modal da Missão -->
+<div class="modal" id="modal">
+  <div class="modal-card">
+    <div class="modal-top">
+      <div>
+        <div class="eyebrow" id="modalEyebrow">MISSÃO 1</div>
+        <h2 id="modalTitle">Classes e Objetos</h2>
+      </div>
+      <button class="close" id="closeModal" aria-label="Fechar">✕</button>
+    </div>
+    <div class="progress-wrap">
+      <div class="progress-label"><span id="qProgress">Desafio 1 de 3</span><span id="qXP">+50 XP</span></div>
+      <div class="bar"><i id="qBar"></i></div>
+    </div>
+    <div class="question-count" id="qTopic">CONCEITOS FUNDAMENTAIS</div>
+    <div class="question" id="question"></div>
+    <div class="code" id="code" style="display:none"></div>
+    <div class="options" id="options"></div>
+    <div class="feedback" id="feedback"></div>
+    <div class="modal-actions">
+      <button class="secondary" id="exitMission">Sair da missão</button>
+      <button class="primary" id="nextBtn" disabled>Confirmar resposta</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const missions = [
+  {
+    title: "Classes e Objetos",
+    icon: "🧱",
+    desc: "Descobre como estruturar o teu código através de classes e objetos.",
+    xp: 150,
+    medal: "Primeiros passos",
+    questions: [
+      {
+        topic: "CLASSES E OBJETOS",
+        q: "Em Programação Orientada a Objetos, o que é uma classe?",
+        opts: [
+          "Uma instância concreta de um objeto.",
+          "Um modelo que define atributos e métodos dos objetos.",
+          "Uma variável que guarda vários valores.",
+          "Uma instrução para terminar o programa."
+        ],
+        a: 1,
+        why: "Uma classe funciona como um modelo ou estrutura a partir da qual podem ser criados objetos."
+      },
+      {
+        topic: "INSTÂNCIAS",
+        q: "Qual das opções cria corretamente um objeto da classe Carro em Java?",
+        code: "class Carro {\n    String marca;\n}",
+        opts: [
+          "Carro meuCarro = new Carro();",
+          "class meuCarro = Carro;",
+          "new class Carro();",
+          "Carro = new;"
+        ],
+        a: 0,
+        why: "A palavra-chave new cria uma nova instância da classe. A variável meuCarro passa a referenciar esse objeto."
+      },
+      {
+        topic: "IDENTIFICAR CONCEITOS",
+        q: "Considera uma classe chamada Aluno. Qual destas opções é um exemplo de objeto?",
+        opts: [
+          "A definição da classe Aluno.",
+          "O conceito de aluno em geral.",
+          "Um aluno específico criado a partir da classe Aluno.",
+          "A palavra-chave class."
+        ],
+        a: 2,
+        why: "Um objeto é uma instância concreta de uma classe, com os seus próprios valores."
+      }
+    ]
+  },
+  {
+    title: "Atributos, Métodos e Construtores",
+    icon: "⚙️",
+    desc: "Dá características e comportamentos aos teus objetos.",
+    xp: 150,
+    medal: "Construtor de objetos",
+    questions: [
+      {
+        topic: "ATRIBUTOS",
+        q: "Para que servem os atributos de uma classe?",
+        opts: [
+          "Definem as características ou o estado dos objetos.",
+          "Executam sempre o programa principal.",
+          "Criam automaticamente outras classes.",
+          "Impedem a criação de objetos."
+        ],
+        a: 0,
+        why: "Os atributos representam os dados ou características que cada objeto possui, como nome, idade ou velocidade."
+      },
+      {
+        topic: "MÉTODOS",
+        q: "Numa classe ContaBancaria, qual seria um exemplo de método?",
+        code: "class ContaBancaria {\n    double saldo;\n    // Qual será um método?\n}",
+        opts: [
+          "saldo",
+          "double",
+          "depositar(double valor)",
+          "ContaBancaria"
+        ],
+        a: 2,
+        why: "Um método define um comportamento ou uma ação que os objetos podem executar. depositar() representa uma operação."
+      },
+      {
+        topic: "CONSTRUTORES",
+        q: "Qual é a principal função de um construtor em Java?",
+        opts: [
+          "Apagar os atributos da classe.",
+          "Inicializar um objeto quando este é criado.",
+          "Impedir que existam métodos.",
+          "Executar apenas quando o programa termina."
+        ],
+        a: 1,
+        why: "O construtor é chamado durante a criação do objeto e permite inicializar o seu estado inicial."
+      }
+    ]
+  },
+  {
+    title: "Encapsulamento e Modificadores",
+    icon: "🛡️",
+    desc: "Protege os dados internos da classe usando modificadores de acesso.",
+    xp: 150,
+    medal: "Código protegido",
+    questions: [
+      {
+        topic: "ENCAPSULAMENTO",
+        q: "Qual é a principal vantagem do encapsulamento?",
+        opts: [
+          "Permite aceder diretamente a todos os dados sem validação.",
+          "Protege os dados e controla o acesso através de métodos (Getters/Setters).",
+          "Elimina a necessidade de ter métodos na classe.",
+          "Torna a execução do programa 10x mais rápida."
+        ],
+        a: 1,
+        why: "O encapsulamento restringe o acesso direto aos campos do objeto, prevenindo alterações indevidas."
+      },
+      {
+        topic: "MODIFICADORES DE ACESSO",
+        q: "Qual destes modificadores torna um atributo visível APENAS dentro da própria classe?",
+        opts: [
+          "public",
+          "protected",
+          "private",
+          "static"
+        ],
+        a: 2,
+        why: "O modificador private garante que o atributo só possa ser acedido diretamente pelos métodos da própria classe."
+      },
+      {
+        topic: "GETTERS E SETTERS",
+        q: "Qual é a convenção recomendada para ler o valor de um atributo privado chamado 'idade'?",
+        opts: [
+          "public int getIdade()",
+          "public void setIdade(int valor)",
+          "public int lerIdade()",
+          "private int getIdade()"
+        ],
+        a: 0,
+        why: "Por convenção em Java, métodos de leitura usam o prefixo 'get' seguido do nome do atributo com inicial maiúscula."
+      }
+    ]
+  },
+  {
+    title: "Herança e Reutilização",
+    icon: "🧬",
+    desc: "Cria hierarquias de classes para reutilizar código de forma eficiente.",
+    xp: 150,
+    medal: "Mestre da Herança",
+    questions: [
+      {
+        topic: "PALAVRA-CHAVE EXTENDS",
+        q: "Qual é a palavra-chave utilizada em Java para indicar herança entre classes?",
+        code: "class Carro ____ Veiculo { }",
+        opts: [
+          "implements",
+          "inherits",
+          "extends",
+          "super"
+        ],
+        a: 2,
+        why: "Em Java, a palavra-chave 'extends' estabelece a relação de herança (uma subclasse herda de uma superclasse)."
+      },
+      {
+        topic: "PALAVRA-CHAVE SUPER",
+        q: "Para que serve a instrução super() num construtor de uma subclasse?",
+        opts: [
+          "Chama o construtor da superclasse.",
+          "Cria um objeto super-rápido.",
+          "Apaga a superclasse.",
+          "Converte uma classe em interface."
+        ],
+        a: 0,
+        why: "super() serve para invocar o construtor da classe pai (superclasse) a partir da subclasse."
+      },
+      {
+        topic: "HERANÇA MÚLTIPLA",
+        q: "Java permite que uma classe herde diretamente de múltiplas classes (ex: extends A, B)?",
+        opts: [
+          "Sim, sem qualquer limitação.",
+          "Não, em Java cada classe herda diretamente de apenas uma única classe.",
+          "Sim, desde que os atributos sejam privados.",
+          "Apenas se usarmos a palavra-chave static."
+        ],
+        a: 1,
+        why: "Java suporta herança simples para classes. Para alcançar comportamento de herança múltipla, usam-se interfaces."
+      }
+    ]
+  },
+  {
+    title: "Polimorfismo e Sobrescrita",
+    icon: "🎭",
+    desc: "Aprende a sobrescrever métodos para adaptar comportamentos.",
+    xp: 150,
+    medal: "Transformador",
+    questions: [
+      {
+        topic: "POLIMORFISMO",
+        q: "O que caracteriza o polimorfismo na POO?",
+        opts: [
+          "Capacidade de um mesmo método ter comportamentos diferentes consoante o objeto.",
+          "Obrigação de ter apenas um objeto no programa inteiro.",
+          "Guardar todos os dados dentro de ficheiros de texto.",
+          "Impossibilidade de alterar métodos herdados."
+        ],
+        a: 0,
+        why: "O polimorfismo permite tratar objetos de subclasses através do tipo da classe base, executando o método adequado."
+      },
+      {
+        topic: "SOBRESCRITA (OVERRIDE)",
+        q: "Qual é a anotação recomendada em Java ao sobrescrever um método da superclasse?",
+        opts: [
+          "@Overload",
+          "@Override",
+          "@Subclass",
+          "@Method"
+        ],
+        a: 1,
+        why: "@Override avisa o compilador de que estamos a intencionalmente sobrescrever um método herdado."
+      },
+      {
+        topic: "AVALIAÇÃO DE CÓDIGO",
+        q: "Qual será o resultado da execução do seguinte código?",
+        code: "class Animal {\n    void som() { System.out.println(\"...\"); }\n}\nclass Gato extends Animal {\n    @Override\n    void som() { System.out.println(\"Miau\"); }\n}\nAnimal a = new Gato();\na.som();",
+        opts: [
+          "...",
+          "Miau",
+          "Erro de compilação",
+          "Não imprime nada"
+        ],
+        a: 1,
+        why: "Apesar da variável ser do tipo Animal, o objeto real é Gato, pelo que o método sobrescrito de Gato é o executado."
+      }
+    ]
+  },
+  {
+    title: "Abstração e Interfaces",
+    icon: "📐",
+    desc: "Define contratos e estruturas base com classes abstratas e interfaces.",
+    xp: 150,
+    medal: " Arquiteto de Software",
+    questions: [
+      {
+        topic: "CLASSES ABSTRATAS",
+        q: "É possível instanciar (criar um objeto direto com 'new') de uma classe abstrata?",
+        opts: [
+          "Sim, funciona normalmente.",
+          "Não, classes abstratas não podem ser instanciadas diretamente.",
+          "Apenas se não tiver métodos.",
+          "Sim, mas apenas dentro do método main."
+        ],
+        a: 1,
+        why: "Classes abstratas servem de modelos base e não podem ser instanciadas diretamente com new."
+      },
+      {
+        topic: "INTERFACES",
+        q: "Qual palavra-chave é usada para indicar que uma classe vai implementar uma Interface?",
+        code: "class Quadrado ____ FormaGeometrica { }",
+        opts: [
+          "extends",
+          "implements",
+          "using",
+          "interface"
+        ],
+        a: 1,
+        why: "Uma classe utiliza a palavra-chave 'implements' para cumprir o contrato definido por uma interface."
+      },
+      {
+        topic: "MÉTODOS ABSTRATOS",
+        q: "O que caracteriza um método abstrato numa classe abstrata?",
+        opts: [
+          "Não tem corpo/implementação na classe onde é declarado.",
+          "Tem de ser privado.",
+          "Executa automaticamente ao iniciar a aplicação.",
+          "Nunca pode ser sobrescrito."
+        ],
+        a: 0,
+        why: "Métodos abstratos declaram apenas a assinatura (sem corpo {}) e obrigam as subclasses concretas a implementá-los."
+      }
+    ]
+  },
+  {
+    title: "Exceções e Tratamento de Erros",
+    icon: "⚠️",
+    desc: "Torna o teu código robusto com o bloco Try-Catch.",
+    xp: 150,
+    medal: "Guardião do Código",
+    questions: [
+      {
+        topic: "TRY-CATCH",
+        q: "Para que serve o bloco try-catch em Java?",
+        opts: [
+          "Para capturar e tratar erros/exceções em tempo de execução.",
+          "Para criar loops infinitos.",
+          "Para declarar atributos privados.",
+          "Para apagar variáveis da memória."
+        ],
+        a: 0,
+        why: "O bloco try tenta executar código propenso a falhas, e o catch captura e trata a exceção se ocorrer um erro."
+      },
+      {
+        topic: "FINALLY",
+        q: "Quando é executado o bloco 'finally' num fluxo try-catch-finally?",
+        opts: [
+          "Apenas se ocorrer um erro.",
+          "Apenas se NÃO ocorrer nenhum erro.",
+          "Sempre, quer ocorra erro ou não.",
+          "Nunca é executado."
+        ],
+        a: 2,
+        why: "O bloco finally é sempre executado após o try/catch, sendo ideal para fechar recursos ou conexões."
+      },
+      {
+        topic: "THROW",
+        q: "Qual é a instrução usada para disparar/lançar manualmente uma exceção?",
+        code: "if (idade < 0) {\n    ____ new IllegalArgumentException(\"Idade inválida\");\n}",
+        opts: [
+          "catch",
+          "throw",
+          "throws",
+          "error"
+        ],
+        a: 1,
+        why: "A palavra 'throw' lança explicitamente uma exceção durante a execução do programa."
+      }
+    ]
+  },
+  {
+    title: "Coleções e Framework (ArrayList)",
+    icon: "📦",
+    desc: "Gerencia coleções dinâmicas de objetos de forma eficiente.",
+    xp: 150,
+    medal: "Mestre dos Dados",
+    questions: [
+      {
+        topic: "ARRAYLIST",
+        q: "Qual é a principal vantagem de um ArrayList em relação a um Array comum em Java?",
+        opts: [
+          "Tem tamanho dinâmico (cresce e diminui automaticamente).",
+          "Apenas aceita números inteiros.",
+          "É mais lento e não guarda objetos.",
+          "Não precisa de importação."
+        ],
+        a: 0,
+        why: "Ao contrário dos arrays tradicionais com tamanho fixo, o ArrayList redimensiona-se automaticamente conforme adicionamos elementos."
+      },
+      {
+        topic: "MÉTODOS DE COLEÇÕES",
+        q: "Como se adiciona um novo elemento a uma lista do tipo ArrayList chamada 'lista'?",
+        opts: [
+          "lista.push(item)",
+          "lista.add(item)",
+          "lista.append(item)",
+          "lista.insert(item)"
+        ],
+        a: 1,
+        why: "Em Java, a estrutura List/ArrayList utiliza o método add() para inserir elementos."
+      },
+      {
+        topic: "GENERICS",
+        q: "Qual é a sintaxe correta para criar um ArrayList que armazena apenas objetos da classe 'Aluno'?",
+        opts: [
+          "ArrayList<Aluno> lista = new ArrayList<>();",
+          "ArrayList lista = new Aluno[];",
+          "List[Aluno] lista = new List();",
+          "ArrayList(Aluno) lista = new ArrayList();"
+        ],
+        a: 0,
+        why: "Utiliza-se a notação de Generics <Aluno> para garantir a segurança de tipos (Type Safety) da coleção."
+      }
+    ]
+  }
+];
+
+const medals = [
+  { name: "Primeiros passos", desc: "Conclui a missão 1", icon: "🚀" },
+  { name: "Construtor", desc: "Conclui a missão 2", icon: "🧰" },
+  { name: "Código protegido", desc: "Conclui a missão 3", icon: "🛡️" },
+  { name: "Mestre Herança", desc: "Conclui a missão 4", icon: "🧬" },
+  { name: "Transformador", desc: "Conclui a missão 5", icon: "🎭" },
+  { name: "Arquiteto", desc: "Conclui a missão 6", icon: "📐" },
+  { name: "Guardião", desc: "Conclui a missão 7", icon: "⚠️" },
+  { name: "Mestre Dados", desc: "Conclui a missão 8", icon: "📦" }
+];
+
+let state = loadState();
+let currentMission = 0;
+let qIndex = 0;
+let selected = null;
+let answered = false;
+let sessionCorrect = 0;
+
+function loadState() {
+  try {
+    return JSON.parse(localStorage.getItem("pooAcademyProgress")) || { xp: 0, completed: [], history: [] };
+  } catch (e) {
+    return { xp: 0, completed: [], history: [] };
+  }
+}
+
+function save() {
+  try {
+    localStorage.setItem("pooAcademyProgress", JSON.stringify(state));
+  } catch (e) {
+    console.error("Não foi possível guardar no LocalStorage:", e);
+  }
+}
+
+function levelInfo(xp) {
+  if (xp >= 900) return { n: 6, name: "Software Architect", base: 900, next: 1200 };
+  if (xp >= 650) return { n: 5, name: "Lead Developer", base: 650, next: 900 };
+  if (xp >= 450) return { n: 4, name: "Senior Developer", base: 450, next: 650 };
+  if (xp >= 300) return { n: 3, name: "Intermediate", base: 300, next: 450 };
+  if (xp >= 150) return { n: 2, name: "Junior Developer", base: 150, next: 300 };
+  return { n: 1, name: "Iniciante", base: 0, next: 150 };
+}
+
+function render() {
+  let l = levelInfo(state.xp);
+  let done = state.completed.length;
+
+  document.getElementById("xp").textContent = state.xp + " XP";
+  document.getElementById("level").textContent = l.name;
+  document.getElementById("levelNo").textContent = "Nível " + l.n;
+  document.getElementById("completed").textContent = done + "/" + missions.length;
+  document.getElementById("medalCount").textContent = done + "/" + medals.length;
+
+  let pct = Math.min(100, Math.max(0, ((state.xp - l.base) / (l.next - l.base)) * 100));
+  document.getElementById("progressBar").style.width = pct + "%";
+  document.getElementById("progressText").textContent = (state.xp - l.base) + " / " + (l.next - l.base) + " XP";
+
+  document.getElementById("modules").innerHTML = missions.map((m, i) => {
+    let complete = state.completed.includes(i);
+    let locked = i > 0 && !state.completed.includes(i - 1);
+    return `
+      <article class="module ${locked ? 'locked' : ''}">
+        <div class="module-icon">${m.icon}</div>
+        <div style="flex:1">
+          <h4>${i + 1}. ${m.title}</h4>
+          <p>${m.desc}</p>
+          <div class="module-meta">
+            <span class="tag">${complete ? '✓ Concluída' : locked ? '🔒 Bloqueada' : m.xp + ' XP disponíveis'}</span>
+            <button data-mission="${i}" ${locked ? 'disabled' : ''}>${complete ? 'Rever missão' : locked ? 'Bloqueada' : 'Iniciar missão'}</button>
+          </div>
+        </div>
+      </article>`;
+  }).join("");
+
+  document.querySelectorAll("[data-mission]").forEach(b => {
+    b.addEventListener("click", () => openMission(+b.dataset.mission));
+  });
+
+  document.getElementById("achievements").innerHTML = medals.map((m, i) => `
+    <div class="achievement ${state.completed.includes(i) ? 'earned' : ''}">
+      <span class="medal">${m.icon}</span>
+      <b>${m.name}</b>
+      <small>${state.completed.includes(i) ? 'Conquistada' : m.desc}</small>
+    </div>
+  `).join("");
+
+  document.getElementById("activity").innerHTML = state.history.length
+    ? state.history.slice(-5).reverse().map(x => `<li>${x}</li>`).join("")
+    : "<li>A tua jornada está à tua espera. Escolhe uma missão!</li>";
+}
+
+function openMission(i) {
+  currentMission = i;
+  qIndex = 0;
+  sessionCorrect = 0;
+  document.getElementById("modal").classList.add("show");
+  showQuestion();
+}
+
+function showQuestion() {
+  let m = missions[currentMission];
+  let q = m.questions[qIndex];
+  selected = null;
+  answered = false;
+
+  document.getElementById("modalEyebrow").textContent = "MISSÃO " + (currentMission + 1);
+  document.getElementById("modalTitle").textContent = m.title;
+  document.getElementById("qProgress").textContent = `Desafio ${qIndex + 1} de ${m.questions.length}`;
+  document.getElementById("qXP").textContent = "+50 XP";
+  document.getElementById("qBar").style.width = ((qIndex) / m.questions.length * 100) + "%";
+  document.getElementById("qTopic").textContent = q.topic;
+  document.getElementById("question").textContent = q.q;
+
+  let code = document.getElementById("code");
+  if (q.code) {
+    code.style.display = "block";
+    code.textContent = q.code;
+  } else {
+    code.style.display = "none";
+  }
+
+  document.getElementById("options").innerHTML = q.opts.map((o, i) => `
+    <button class="option" data-option="${i}">
+      <b>${String.fromCharCode(65 + i)}.</b> ${o.replace(/</g, "&lt;").replace(/>/g, "&gt;")}
+    </button>
+  `).join("");
+
+  document.querySelectorAll(".option").forEach(b => {
+    b.addEventListener("click", () => {
+      if (answered) return;
+      selected = +b.dataset.option;
+      document.querySelectorAll(".option").forEach(x => {
+        x.classList.toggle("selected", +x.dataset.option === selected);
+      });
+      document.getElementById("nextBtn").disabled = false;
+      document.getElementById("nextBtn").textContent = "Confirmar resposta";
+    });
+  });
+
+  let f = document.getElementById("feedback");
+  f.className = "feedback";
+  f.textContent = "";
+
+  let nextBtn = document.getElementById("nextBtn");
+  nextBtn.disabled = true;
+  nextBtn.textContent = "Seleciona uma opção";
+  nextBtn.onclick = confirmAnswer;
+}
+
+function confirmAnswer() {
+  let q = missions[currentMission].questions[qIndex];
+  let f = document.getElementById("feedback");
+
+  if (!answered) {
+    if (selected === null) return;
+    answered = true;
+    let good = (selected === q.a);
+
+    if (good) {
+      sessionCorrect++;
+      state.xp += 50;
+      f.className = "feedback show good";
+      f.innerHTML = "<b>✓ Muito bem! +50 XP</b><br>" + q.why;
+      document.querySelectorAll(".option")[selected].classList.add("correct");
+    } else {
+      f.className = "feedback show bad";
+      f.innerHTML = "<b>✕ Ainda não é desta vez.</b><br>" + q.why;
+      document.querySelectorAll(".option")[selected].classList.add("wrong");
+      document.querySelectorAll(".option")[q.a].classList.add("correct");
+    }
+
+    document.querySelectorAll(".option").forEach(x => x.disabled = true);
+    document.getElementById("nextBtn").textContent = qIndex === (missions[currentMission].questions.length - 1) ? "Terminar missão" : "Próximo desafio →";
+    document.getElementById("qBar").style.width = ((qIndex + 1) / missions[currentMission].questions.length * 100) + "%";
+    save();
+    render();
+    return;
+  }
+
+  if (qIndex < missions[currentMission].questions.length - 1) {
+    qIndex++;
+    showQuestion();
+  } else {
+    finishMission();
+  }
+}
+
+function finishMission() {
+  let i = currentMission;
+  let m = missions[i];
+  let already = state.completed.includes(i);
+
+  if (!already) {
+    state.completed.push(i);
+    state.history.push(`Concluíste "${m.title}" — ${sessionCorrect}/3 respostas corretas.`);
+    if (state.completed.length === missions.length) {
+      state.history.push("🏆 Parabéns! Concluíste TODAS as missões da POO Academy!");
+    }
+    save();
+  }
+
+  render();
+  closeModal();
+  toast(already ? "Missão revista! Continua a praticar." : `Missão concluída! ${sessionCorrect}/3 respostas corretas.`);
+}
+
+function closeModal() {
+  document.getElementById("modal").classList.remove("show");
+}
+
+function toast(msg) {
+  let t = document.getElementById("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  setTimeout(() => t.classList.remove("show"), 2600);
+}
+
+document.getElementById("startBtn").onclick = () => {
+  let next = missions.findIndex((m, i) => !state.completed.includes(i));
+  openMission(next < 0 ? 0 : next);
+};
+
+document.getElementById("closeModal").onclick = closeModal;
+document.getElementById("exitMission").onclick = closeModal;
+
+window.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") closeModal();
+});
+
+document.getElementById("resetBtn").onclick = () => {
+  if (confirm("Tens a certeza de que queres apagar todo o progresso? Esta ação não pode ser anulada.")) {
+    state = { xp: 0, completed: [], history: [] };
+    save();
+    render();
+    toast("Progresso reiniciado.");
+  }
+};
+
+render();
+</script>
+</body>
+</html>
