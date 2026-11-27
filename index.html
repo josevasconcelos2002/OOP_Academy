@@ -118,6 +118,15 @@ footer { text-align: center; color: #7584a1; font-size: 11px; padding: 28px 0 8p
 .lang-toggle button { background: transparent; color: var(--muted); padding: 7px 13px; font-size: 12px; font-weight: 800; letter-spacing: .5px; }
 .lang-toggle button.active { background: linear-gradient(100deg, #4bcddd, #8c83ff); color: #081323; }
 
+/* Accessibility */
+button:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
+.question:focus { outline: none; }
+.option .mark { font-weight: 800; margin-left: 8px; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+  .primary:hover, .module:hover:not(.locked) { transform: none; }
+}
+
 /* Modal & Quiz Styles */
 .modal {
   position: fixed; inset: 0; background: #050914d9;
@@ -178,7 +187,7 @@ footer { text-align: center; color: #7584a1; font-size: 11px; padding: 28px 0 8p
 <div class="app">
   <header>
     <div class="brand">
-      <div class="logo">&lt;/&gt;</div>
+      <div class="logo" aria-hidden="true">&lt;/&gt;</div>
       <div>
         <h1>OOP ACADEMY</h1>
         <small>Become a Developer · 11.º ano</small>
@@ -186,8 +195,8 @@ footer { text-align: center; color: #7584a1; font-size: 11px; padding: 28px 0 8p
     </div>
     <div class="top-actions">
       <div class="lang-toggle" role="group" aria-label="Language">
-        <button type="button" data-lang="pt" class="active">PT</button>
-        <button type="button" data-lang="en">EN</button>
+        <button type="button" data-lang="pt" class="active" aria-pressed="true">PT</button>
+        <button type="button" data-lang="en" aria-pressed="false">EN</button>
       </div>
       <span class="pill">💻 Programação Orientada a Objetos</span>
       <button class="secondary" id="resetBtn">Reiniciar progresso</button>
@@ -250,7 +259,7 @@ footer { text-align: center; color: #7584a1; font-size: 11px; padding: 28px 0 8p
 </div>
 
 <!-- Modal da Missão -->
-<div class="modal" id="modal">
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
   <div class="modal-card">
     <div class="modal-top">
       <div>
@@ -264,10 +273,10 @@ footer { text-align: center; color: #7584a1; font-size: 11px; padding: 28px 0 8p
       <div class="bar"><i id="qBar"></i></div>
     </div>
     <div class="question-count" id="qTopic">CONCEITOS FUNDAMENTAIS</div>
-    <div class="question" id="question"></div>
+    <div class="question" id="question" tabindex="-1"></div>
     <div class="code" id="code" style="display:none"></div>
     <div class="options" id="options"></div>
-    <div class="feedback" id="feedback"></div>
+    <div class="feedback" id="feedback" role="status" aria-live="polite"></div>
     <div class="modal-actions">
       <button class="secondary" id="exitMission">Sair da missão</button>
       <button class="primary" id="nextBtn" disabled>Confirmar resposta</button>
@@ -275,7 +284,7 @@ footer { text-align: center; color: #7584a1; font-size: 11px; padding: 28px 0 8p
   </div>
 </div>
 
-<div class="toast" id="toast"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
 const missionsPT = [
@@ -680,7 +689,7 @@ const T = {
       ["📌 Atividade recente", "O teu percurso nesta academia."]
     ],
     footer: "OOP Academy · Recurso educativo gamificado · 11.º ano do Ensino Profissional de Informática",
-    exit: "Sair da missão", beginner: "Iniciante", level: "Nível", mission: "MISSÃO",
+    exit: "Sair da missão", close: "Fechar", langLabel: "Idioma", markOk: "✓ Correta", markBad: "✕ Errada", beginner: "Iniciante", level: "Nível", mission: "MISSÃO",
     challenge: "Desafio {a} de {b}", confirm: "Confirmar resposta", select: "Seleciona uma opção",
     next: "Próximo desafio →", finish: "Terminar missão",
     good: "✓ Muito bem! +50 XP", bad: "✕ Ainda não é desta vez.",
@@ -707,7 +716,7 @@ const T = {
       ["📌 Recent activity", "Your journey in this academy."]
     ],
     footer: "OOP Academy · Gamified educational resource · 11th grade, Vocational Education in Computer Science",
-    exit: "Exit mission", beginner: "Beginner", level: "Level", mission: "MISSION",
+    exit: "Exit mission", close: "Close", langLabel: "Language", markOk: "✓ Correct", markBad: "✕ Wrong", beginner: "Beginner", level: "Level", mission: "MISSION",
     challenge: "Challenge {a} of {b}", confirm: "Confirm answer", select: "Select an option",
     next: "Next challenge →", finish: "Finish mission",
     good: "✓ Well done! +50 XP", bad: "✕ Not this time.",
@@ -942,7 +951,7 @@ function showQuestion() {
   }
 
   document.getElementById("options").innerHTML = q.opts.map((o, i) => `
-    <button class="option" data-option="${i}">
+    <button class="option" data-option="${i}" aria-pressed="false">
       <b>${String.fromCharCode(65 + i)}.</b> ${o.replace(/</g, "&lt;").replace(/>/g, "&gt;")}
     </button>
   `).join("");
@@ -953,6 +962,7 @@ function showQuestion() {
       selected = +b.dataset.option;
       document.querySelectorAll(".option").forEach(x => {
         x.classList.toggle("selected", +x.dataset.option === selected);
+        x.setAttribute("aria-pressed", String(+x.dataset.option === selected));
       });
       document.getElementById("nextBtn").disabled = false;
       document.getElementById("nextBtn").textContent = t("confirm");
@@ -967,6 +977,12 @@ function showQuestion() {
   nextBtn.disabled = true;
   nextBtn.textContent = t("select");
   nextBtn.onclick = confirmAnswer;
+  document.getElementById("question").focus();
+}
+
+function markOption(el, cls, text) {
+  el.classList.add(cls);
+  el.insertAdjacentHTML("beforeend", ' <span class="mark">' + text + '</span>');
 }
 
 function confirmAnswer() {
@@ -983,12 +999,12 @@ function confirmAnswer() {
       state.xp += 50;
       f.className = "feedback show good";
       f.innerHTML = "<b>" + t("good") + "</b><br>" + q.why;
-      document.querySelectorAll(".option")[selected].classList.add("correct");
+      markOption(document.querySelectorAll(".option")[selected], "correct", t("markOk"));
     } else {
       f.className = "feedback show bad";
       f.innerHTML = "<b>" + t("bad") + "</b><br>" + q.why;
-      document.querySelectorAll(".option")[selected].classList.add("wrong");
-      document.querySelectorAll(".option")[q.a].classList.add("correct");
+      markOption(document.querySelectorAll(".option")[selected], "wrong", t("markBad"));
+      markOption(document.querySelectorAll(".option")[q.a], "correct", t("markOk"));
     }
 
     document.querySelectorAll(".option").forEach(x => x.disabled = true);
@@ -1027,7 +1043,13 @@ function finishMission() {
 }
 
 function closeModal() {
-  document.getElementById("modal").classList.remove("show");
+  const modal = document.getElementById("modal");
+  const wasOpen = modal.classList.contains("show");
+  modal.classList.remove("show");
+  if (wasOpen) {
+    const back = document.querySelector('[data-mission="' + currentMission + '"]') || document.getElementById("startBtn");
+    if (back && !back.disabled) back.focus();
+  }
 }
 
 function toast(msg) {
@@ -1049,6 +1071,15 @@ window.addEventListener("keydown", (e) => {
   if (e.key === "Escape") closeModal();
 });
 
+document.getElementById("modal").addEventListener("keydown", (e) => {
+  if (e.key !== "Tab") return;
+  const f = Array.from(document.querySelectorAll("#modal button:not(:disabled)"));
+  if (!f.length) return;
+  const first = f[0], last = f[f.length - 1], a = document.activeElement;
+  if (e.shiftKey && (a === first || !f.includes(a))) { e.preventDefault(); last.focus(); }
+  else if (!e.shiftKey && a === last) { e.preventDefault(); first.focus(); }
+});
+
 document.getElementById("resetBtn").onclick = () => {
   if (confirm(t("confirmReset"))) {
     state = { xp: 0, completed: [], history: [] };
@@ -1064,7 +1095,12 @@ function applyLang() {
   const $ = s => document.querySelector(s);
   document.documentElement.lang = lang === "en" ? "en" : "pt-PT";
   document.title = t("title");
-  document.querySelectorAll(".lang-toggle button").forEach(b => b.classList.toggle("active", b.dataset.lang === lang));
+  document.querySelectorAll(".lang-toggle button").forEach(b => {
+    b.classList.toggle("active", b.dataset.lang === lang);
+    b.setAttribute("aria-pressed", String(b.dataset.lang === lang));
+  });
+  $(".lang-toggle").setAttribute("aria-label", t("langLabel"));
+  $("#closeModal").setAttribute("aria-label", t("close"));
   $(".brand h1").textContent = t("name");
   $(".brand small").textContent = t("sub");
   $(".top-actions .pill").textContent = t("pill");
