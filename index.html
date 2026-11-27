@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>POO Academy — Become a Developer</title>
+<title>OOP Academy — Become a Developer</title>
 <style>
 :root {
   --bg: #0b1020;
@@ -113,6 +113,11 @@ header { display: flex; align-items: center; justify-content: space-between; gap
 .activity li { margin: 7px 0; }
 footer { text-align: center; color: #7584a1; font-size: 11px; padding: 28px 0 8px; }
 
+/* Language toggle */
+.lang-toggle { display: inline-flex; border: 1px solid var(--line); border-radius: 999px; overflow: hidden; background: #111a2d; }
+.lang-toggle button { background: transparent; color: var(--muted); padding: 7px 13px; font-size: 12px; font-weight: 800; letter-spacing: .5px; }
+.lang-toggle button.active { background: linear-gradient(100deg, #4bcddd, #8c83ff); color: #081323; }
+
 /* Modal & Quiz Styles */
 .modal {
   position: fixed; inset: 0; background: #050914d9;
@@ -175,11 +180,15 @@ footer { text-align: center; color: #7584a1; font-size: 11px; padding: 28px 0 8p
     <div class="brand">
       <div class="logo">&lt;/&gt;</div>
       <div>
-        <h1>POO ACADEMY</h1>
+        <h1>OOP ACADEMY</h1>
         <small>Become a Developer · 11.º ano</small>
       </div>
     </div>
     <div class="top-actions">
+      <div class="lang-toggle" role="group" aria-label="Language">
+        <button type="button" data-lang="pt" class="active">PT</button>
+        <button type="button" data-lang="en">EN</button>
+      </div>
       <span class="pill">💻 Programação Orientada a Objetos</span>
       <button class="secondary" id="resetBtn">Reiniciar progresso</button>
     </div>
@@ -237,7 +246,7 @@ footer { text-align: center; color: #7584a1; font-size: 11px; padding: 28px 0 8p
     </div>
   </section>
 
-  <footer>POO Academy · Recurso educativo gamificado · 11.º ano do Ensino Profissional de Informática</footer>
+  <footer>OOP Academy · Recurso educativo gamificado · 11.º ano do Ensino Profissional de Informática</footer>
 </div>
 
 <!-- Modal da Missão -->
@@ -269,7 +278,7 @@ footer { text-align: center; color: #7584a1; font-size: 11px; padding: 28px 0 8p
 <div class="toast" id="toast"></div>
 
 <script>
-const missions = [
+const missionsPT = [
   {
     title: "Classes e Objetos",
     icon: "🧱",
@@ -638,7 +647,7 @@ const missions = [
   }
 ];
 
-const medals = [
+const medalsPT = [
   { name: "Primeiros passos", desc: "Conclui a missão 1", icon: "🚀" },
   { name: "Construtor", desc: "Conclui a missão 2", icon: "🧰" },
   { name: "Código protegido", desc: "Conclui a missão 3", icon: "🛡️" },
@@ -648,6 +657,179 @@ const medals = [
   { name: "Guardião", desc: "Conclui a missão 7", icon: "⚠️" },
   { name: "Mestre Dados", desc: "Conclui a missão 8", icon: "📦" }
 ];
+
+/* ===== i18n (PT por defeito / EN) ===== */
+let lang = (function () {
+  try { return localStorage.getItem("pooAcademyLang") === "en" ? "en" : "pt"; } catch (e) { return "pt"; }
+})();
+
+const T = {
+  pt: {
+    title: "OOP Academy — Become a Developer", name: "OOP ACADEMY", sub: "Become a Developer · 11.º ano",
+    pill: "💻 Programação Orientada a Objetos", reset: "Reiniciar progresso",
+    eyebrow: "A tua jornada começa aqui",
+    h2: 'Aprende POO.<br><span style="color:var(--cyan)">Sobe de nível.</span>',
+    intro: "Completa 8 missões interativas, resolve desafios em Java e conquista o teu lugar como Software Architect!",
+    start: "Continuar aprendizagem &nbsp;→",
+    statLabels: ["EXPERIÊNCIA TOTAL", "NÍVEL ATUAL", "MISSÕES CONCLUÍDAS", "MEDALHAS"],
+    statEm: ["⚡ Pontos acumulados", "", "🎯 Continua!", "🏅 Conquistas"],
+    progress: "Progresso para o próximo nível",
+    sections: [
+      ["🗺️ Percurso de aprendizagem", "Oito missões para dominar completamente a POO em Java.", "8 módulos · Java"],
+      ["🏅 Sala de conquistas", "As medalhas são desbloqueadas com a tua evolução."],
+      ["📌 Atividade recente", "O teu percurso nesta academia."]
+    ],
+    footer: "OOP Academy · Recurso educativo gamificado · 11.º ano do Ensino Profissional de Informática",
+    exit: "Sair da missão", beginner: "Iniciante", level: "Nível", mission: "MISSÃO",
+    challenge: "Desafio {a} de {b}", confirm: "Confirmar resposta", select: "Seleciona uma opção",
+    next: "Próximo desafio →", finish: "Terminar missão",
+    good: "✓ Muito bem! +50 XP", bad: "✕ Ainda não é desta vez.",
+    done: "✓ Concluída", locked: "🔒 Bloqueada", avail: "XP disponíveis",
+    review: "Rever missão", startMission: "Iniciar missão", lockedBtn: "Bloqueada", earned: "Conquistada",
+    emptyAct: "A tua jornada está à tua espera. Escolhe uma missão!",
+    toastRev: "Missão revista! Continua a praticar.", toastDone: "Missão concluída! {n}/3 respostas corretas.",
+    toastReset: "Progresso reiniciado.",
+    confirmReset: "Tens a certeza de que queres apagar todo o progresso? Esta ação não pode ser anulada."
+  },
+  en: {
+    title: "OOP Academy — Become a Developer", name: "OOP ACADEMY", sub: "Become a Developer · 11th grade",
+    pill: "💻 Object-Oriented Programming", reset: "Reset progress",
+    eyebrow: "Your journey starts here",
+    h2: 'Learn OOP.<br><span style="color:var(--cyan)">Level up.</span>',
+    intro: "Complete 8 interactive missions, solve Java challenges and earn your place as a Software Architect!",
+    start: "Continue learning &nbsp;→",
+    statLabels: ["TOTAL EXPERIENCE", "CURRENT LEVEL", "MISSIONS COMPLETED", "MEDALS"],
+    statEm: ["⚡ Points earned", "", "🎯 Keep going!", "🏅 Achievements"],
+    progress: "Progress to next level",
+    sections: [
+      ["🗺️ Learning path", "Eight missions to fully master OOP in Java.", "8 modules · Java"],
+      ["🏅 Achievements room", "Medals are unlocked as you progress."],
+      ["📌 Recent activity", "Your journey in this academy."]
+    ],
+    footer: "OOP Academy · Gamified educational resource · 11th grade, Vocational Education in Computer Science",
+    exit: "Exit mission", beginner: "Beginner", level: "Level", mission: "MISSION",
+    challenge: "Challenge {a} of {b}", confirm: "Confirm answer", select: "Select an option",
+    next: "Next challenge →", finish: "Finish mission",
+    good: "✓ Well done! +50 XP", bad: "✕ Not this time.",
+    done: "✓ Completed", locked: "🔒 Locked", avail: "XP available",
+    review: "Review mission", startMission: "Start mission", lockedBtn: "Locked", earned: "Earned",
+    emptyAct: "Your journey is waiting. Pick a mission!",
+    toastRev: "Mission reviewed! Keep practising.", toastDone: "Mission completed! {n}/3 correct answers.",
+    toastReset: "Progress reset.",
+    confirmReset: "Are you sure you want to erase all progress? This action cannot be undone."
+  }
+};
+
+function t(k, v) {
+  let s = T[lang][k];
+  if (typeof s !== "string") return s;
+  Object.keys(v || {}).forEach(x => { s = s.replace("{" + x + "}", v[x]); });
+  return s;
+}
+
+// Só texto traduzível; "a", "code" e opções que são código ficam sempre iguais (vêm do PT)
+const enText = [
+  { title: "Classes and Objects", desc: "Discover how to structure your code using classes and objects.", questions: [
+    { topic: "CLASSES AND OBJECTS", q: "In Object-Oriented Programming, what is a class?",
+      opts: ["A concrete instance of an object.", "A blueprint that defines the attributes and methods of objects.", "A variable that stores several values.", "An instruction to end the program."],
+      why: "A class works as a template or structure from which objects can be created." },
+    { topic: "INSTANCES", q: "Which option correctly creates an object of the class Carro in Java?",
+      why: "The new keyword creates a new instance of the class. The variable meuCarro now references that object." },
+    { topic: "IDENTIFYING CONCEPTS", q: "Consider a class called Aluno. Which of these is an example of an object?",
+      opts: ["The definition of the class Aluno.", "The general concept of a student.", "A specific student created from the class Aluno.", "The class keyword."],
+      why: "An object is a concrete instance of a class, with its own values." }
+  ]},
+  { title: "Attributes, Methods and Constructors", desc: "Give your objects characteristics and behaviours.", questions: [
+    { topic: "ATTRIBUTES", q: "What are the attributes of a class for?",
+      opts: ["They define the characteristics or state of the objects.", "They always run the main program.", "They automatically create other classes.", "They prevent objects from being created."],
+      why: "Attributes represent the data or characteristics each object has, such as name, age or speed." },
+    { topic: "METHODS", q: "In a class ContaBancaria, which would be an example of a method?",
+      why: "A method defines a behaviour or action that objects can perform. depositar() represents an operation." },
+    { topic: "CONSTRUCTORS", q: "What is the main purpose of a constructor in Java?",
+      opts: ["Delete the class attributes.", "Initialise an object when it is created.", "Prevent methods from existing.", "Run only when the program ends."],
+      why: "The constructor is called when the object is created and lets you set its initial state." }
+  ]},
+  { title: "Encapsulation and Modifiers", desc: "Protect the class's internal data using access modifiers.", questions: [
+    { topic: "ENCAPSULATION", q: "What is the main advantage of encapsulation?",
+      opts: ["It allows direct access to all data without validation.", "It protects data and controls access through methods (Getters/Setters).", "It removes the need for methods in the class.", "It makes the program run 10x faster."],
+      why: "Encapsulation restricts direct access to an object's fields, preventing improper changes." },
+    { topic: "ACCESS MODIFIERS", q: "Which of these modifiers makes an attribute visible ONLY inside its own class?",
+      why: "The private modifier ensures the attribute can only be accessed directly by the class's own methods." },
+    { topic: "GETTERS AND SETTERS", q: "What is the recommended convention for reading the value of a private attribute called 'idade'?",
+      why: "By Java convention, read methods use the 'get' prefix followed by the attribute name with a capital first letter." }
+  ]},
+  { title: "Inheritance and Reuse", desc: "Create class hierarchies to reuse code efficiently.", questions: [
+    { topic: "THE EXTENDS KEYWORD", q: "Which keyword is used in Java to indicate inheritance between classes?",
+      why: "In Java, the 'extends' keyword establishes the inheritance relationship (a subclass inherits from a superclass)." },
+    { topic: "THE SUPER KEYWORD", q: "What is the super() statement for in a subclass constructor?",
+      opts: ["It calls the superclass constructor.", "It creates a super-fast object.", "It deletes the superclass.", "It converts a class into an interface."],
+      why: "super() invokes the parent class (superclass) constructor from the subclass." },
+    { topic: "MULTIPLE INHERITANCE", q: "Does Java allow a class to inherit directly from multiple classes (e.g. extends A, B)?",
+      opts: ["Yes, with no limitations.", "No, in Java each class directly inherits from only one class.", "Yes, as long as the attributes are private.", "Only if we use the static keyword."],
+      why: "Java supports single inheritance for classes. To achieve multiple-inheritance-like behaviour, interfaces are used." }
+  ]},
+  { title: "Polymorphism and Overriding", desc: "Learn to override methods to adapt behaviours.", questions: [
+    { topic: "POLYMORPHISM", q: "What characterises polymorphism in OOP?",
+      opts: ["The ability of the same method to behave differently depending on the object.", "The obligation to have only one object in the whole program.", "Storing all data in text files.", "The impossibility of changing inherited methods."],
+      why: "Polymorphism lets you treat subclass objects through the base class type, running the appropriate method." },
+    { topic: "OVERRIDING", q: "Which annotation is recommended in Java when overriding a superclass method?",
+      why: "@Override tells the compiler that we are intentionally overriding an inherited method." },
+    { topic: "CODE EVALUATION", q: "What will be the result of running the following code?",
+      opts: ["...", "Miau", "Compilation error", "Prints nothing"],
+      why: "Although the variable is of type Animal, the actual object is a Gato, so Gato's overridden method is the one executed." }
+  ]},
+  { title: "Abstraction and Interfaces", desc: "Define contracts and base structures with abstract classes and interfaces.", questions: [
+    { topic: "ABSTRACT CLASSES", q: "Is it possible to instantiate (create an object directly with 'new') an abstract class?",
+      opts: ["Yes, it works normally.", "No, abstract classes cannot be instantiated directly.", "Only if it has no methods.", "Yes, but only inside the main method."],
+      why: "Abstract classes serve as base templates and cannot be instantiated directly with new." },
+    { topic: "INTERFACES", q: "Which keyword is used to indicate that a class will implement an Interface?",
+      why: "A class uses the 'implements' keyword to fulfil the contract defined by an interface." },
+    { topic: "ABSTRACT METHODS", q: "What characterises an abstract method in an abstract class?",
+      opts: ["It has no body/implementation in the class where it is declared.", "It must be private.", "It runs automatically when the application starts.", "It can never be overridden."],
+      why: "Abstract methods declare only the signature (no {} body) and force concrete subclasses to implement them." }
+  ]},
+  { title: "Exceptions and Error Handling", desc: "Make your code robust with the try-catch block.", questions: [
+    { topic: "TRY-CATCH", q: "What is the try-catch block for in Java?",
+      opts: ["To catch and handle errors/exceptions at runtime.", "To create infinite loops.", "To declare private attributes.", "To delete variables from memory."],
+      why: "The try block attempts to run failure-prone code, and catch captures and handles the exception if an error occurs." },
+    { topic: "FINALLY", q: "When is the 'finally' block executed in a try-catch-finally flow?",
+      opts: ["Only if an error occurs.", "Only if NO error occurs.", "Always, whether an error occurs or not.", "Never."],
+      why: "The finally block always runs after try/catch, making it ideal for closing resources or connections." },
+    { topic: "THROW", q: "Which statement is used to manually throw an exception?",
+      why: "The word 'throw' explicitly throws an exception during program execution." }
+  ]},
+  { title: "Collections and Framework (ArrayList)", desc: "Manage dynamic collections of objects efficiently.", questions: [
+    { topic: "ARRAYLIST", q: "What is the main advantage of an ArrayList over a regular Array in Java?",
+      opts: ["It has a dynamic size (grows and shrinks automatically).", "It only accepts integers.", "It is slower and does not store objects.", "It needs no import."],
+      why: "Unlike traditional fixed-size arrays, an ArrayList resizes automatically as we add elements." },
+    { topic: "COLLECTION METHODS", q: "How do you add a new element to an ArrayList called 'lista'?",
+      why: "In Java, the List/ArrayList structure uses the add() method to insert elements." },
+    { topic: "GENERICS", q: "What is the correct syntax to create an ArrayList that stores only objects of the class 'Aluno'?",
+      why: "The Generics notation &lt;Aluno&gt; is used to guarantee the collection's type safety." }
+  ]}
+];
+const missionsEN = missionsPT.map((m, i) => ({
+  ...m, title: enText[i].title, desc: enText[i].desc,
+  questions: m.questions.map((q, j) => ({ ...q, ...enText[i].questions[j] }))
+}));
+
+const enMedals = ["First steps", "Object builder", "Protected code", "Inheritance master", "Transformer", "Architect", "Guardian", "Data master"];
+const medalsEN = medalsPT.map((m, i) => ({ ...m, name: enMedals[i], desc: "Complete mission " + (i + 1) }));
+
+let missions = missionsPT;
+let medals = medalsPT;
+
+// O histórico guarda-se sempre em PT; em EN traduz-se apenas na apresentação
+function histText(x) {
+  if (lang === "pt") return x;
+  let m = x.match(/^Concluíste "(.*)" — (\d)\/3 respostas corretas\.$/);
+  if (m) {
+    let i = missionsPT.findIndex(mm => mm.title === m[1]);
+    return 'You completed "' + (i >= 0 ? missionsEN[i].title : m[1]) + '" — ' + m[2] + "/3 correct answers.";
+  }
+  if (x.indexOf("Parabéns") !== -1) return "🏆 Congratulations! You completed ALL the OOP Academy missions!";
+  return x;
+}
 
 let state = loadState();
 let currentMission = 0;
@@ -686,8 +868,8 @@ function render() {
   let done = state.completed.length;
 
   document.getElementById("xp").textContent = state.xp + " XP";
-  document.getElementById("level").textContent = l.name;
-  document.getElementById("levelNo").textContent = "Nível " + l.n;
+  document.getElementById("level").textContent = l.n === 1 ? t("beginner") : l.name;
+  document.getElementById("levelNo").textContent = t("level") + " " + l.n;
   document.getElementById("completed").textContent = done + "/" + missions.length;
   document.getElementById("medalCount").textContent = done + "/" + medals.length;
 
@@ -705,8 +887,8 @@ function render() {
           <h4>${i + 1}. ${m.title}</h4>
           <p>${m.desc}</p>
           <div class="module-meta">
-            <span class="tag">${complete ? '✓ Concluída' : locked ? '🔒 Bloqueada' : m.xp + ' XP disponíveis'}</span>
-            <button data-mission="${i}" ${locked ? 'disabled' : ''}>${complete ? 'Rever missão' : locked ? 'Bloqueada' : 'Iniciar missão'}</button>
+            <span class="tag">${complete ? t("done") : locked ? t("locked") : m.xp + ' ' + t("avail")}</span>
+            <button data-mission="${i}" ${locked ? 'disabled' : ''}>${complete ? t("review") : locked ? t("lockedBtn") : t("startMission")}</button>
           </div>
         </div>
       </article>`;
@@ -720,13 +902,13 @@ function render() {
     <div class="achievement ${state.completed.includes(i) ? 'earned' : ''}">
       <span class="medal">${m.icon}</span>
       <b>${m.name}</b>
-      <small>${state.completed.includes(i) ? 'Conquistada' : m.desc}</small>
+      <small>${state.completed.includes(i) ? t("earned") : m.desc}</small>
     </div>
   `).join("");
 
   document.getElementById("activity").innerHTML = state.history.length
-    ? state.history.slice(-5).reverse().map(x => `<li>${x}</li>`).join("")
-    : "<li>A tua jornada está à tua espera. Escolhe uma missão!</li>";
+    ? state.history.slice(-5).reverse().map(x => `<li>${histText(x)}</li>`).join("")
+    : "<li>" + t("emptyAct") + "</li>";
 }
 
 function openMission(i) {
@@ -743,9 +925,9 @@ function showQuestion() {
   selected = null;
   answered = false;
 
-  document.getElementById("modalEyebrow").textContent = "MISSÃO " + (currentMission + 1);
+  document.getElementById("modalEyebrow").textContent = t("mission") + " " + (currentMission + 1);
   document.getElementById("modalTitle").textContent = m.title;
-  document.getElementById("qProgress").textContent = `Desafio ${qIndex + 1} de ${m.questions.length}`;
+  document.getElementById("qProgress").textContent = t("challenge", { a: qIndex + 1, b: m.questions.length });
   document.getElementById("qXP").textContent = "+50 XP";
   document.getElementById("qBar").style.width = ((qIndex) / m.questions.length * 100) + "%";
   document.getElementById("qTopic").textContent = q.topic;
@@ -773,7 +955,7 @@ function showQuestion() {
         x.classList.toggle("selected", +x.dataset.option === selected);
       });
       document.getElementById("nextBtn").disabled = false;
-      document.getElementById("nextBtn").textContent = "Confirmar resposta";
+      document.getElementById("nextBtn").textContent = t("confirm");
     });
   });
 
@@ -783,7 +965,7 @@ function showQuestion() {
 
   let nextBtn = document.getElementById("nextBtn");
   nextBtn.disabled = true;
-  nextBtn.textContent = "Seleciona uma opção";
+  nextBtn.textContent = t("select");
   nextBtn.onclick = confirmAnswer;
 }
 
@@ -800,17 +982,17 @@ function confirmAnswer() {
       sessionCorrect++;
       state.xp += 50;
       f.className = "feedback show good";
-      f.innerHTML = "<b>✓ Muito bem! +50 XP</b><br>" + q.why;
+      f.innerHTML = "<b>" + t("good") + "</b><br>" + q.why;
       document.querySelectorAll(".option")[selected].classList.add("correct");
     } else {
       f.className = "feedback show bad";
-      f.innerHTML = "<b>✕ Ainda não é desta vez.</b><br>" + q.why;
+      f.innerHTML = "<b>" + t("bad") + "</b><br>" + q.why;
       document.querySelectorAll(".option")[selected].classList.add("wrong");
       document.querySelectorAll(".option")[q.a].classList.add("correct");
     }
 
     document.querySelectorAll(".option").forEach(x => x.disabled = true);
-    document.getElementById("nextBtn").textContent = qIndex === (missions[currentMission].questions.length - 1) ? "Terminar missão" : "Próximo desafio →";
+    document.getElementById("nextBtn").textContent = qIndex === (missions[currentMission].questions.length - 1) ? t("finish") : t("next");
     document.getElementById("qBar").style.width = ((qIndex + 1) / missions[currentMission].questions.length * 100) + "%";
     save();
     render();
@@ -827,21 +1009,21 @@ function confirmAnswer() {
 
 function finishMission() {
   let i = currentMission;
-  let m = missions[i];
+  let m = missionsPT[i];
   let already = state.completed.includes(i);
 
   if (!already) {
     state.completed.push(i);
     state.history.push(`Concluíste "${m.title}" — ${sessionCorrect}/3 respostas corretas.`);
-    if (state.completed.length === missions.length) {
-      state.history.push("🏆 Parabéns! Concluíste TODAS as missões da POO Academy!");
+    if (state.completed.length === missionsPT.length) {
+      state.history.push("🏆 Parabéns! Concluíste TODAS as missões da OOP Academy!");
     }
     save();
   }
 
   render();
   closeModal();
-  toast(already ? "Missão revista! Continua a praticar." : `Missão concluída! ${sessionCorrect}/3 respostas corretas.`);
+  toast(already ? t("toastRev") : t("toastDone", { n: sessionCorrect }));
 }
 
 function closeModal() {
@@ -868,15 +1050,54 @@ window.addEventListener("keydown", (e) => {
 });
 
 document.getElementById("resetBtn").onclick = () => {
-  if (confirm("Tens a certeza de que queres apagar todo o progresso? Esta ação não pode ser anulada.")) {
+  if (confirm(t("confirmReset"))) {
     state = { xp: 0, completed: [], history: [] };
     save();
     render();
-    toast("Progresso reiniciado.");
+    toast(t("toastReset"));
   }
 };
 
-render();
+function applyLang() {
+  missions = lang === "en" ? missionsEN : missionsPT;
+  medals = lang === "en" ? medalsEN : medalsPT;
+  const $ = s => document.querySelector(s);
+  document.documentElement.lang = lang === "en" ? "en" : "pt-PT";
+  document.title = t("title");
+  document.querySelectorAll(".lang-toggle button").forEach(b => b.classList.toggle("active", b.dataset.lang === lang));
+  $(".brand h1").textContent = t("name");
+  $(".brand small").textContent = t("sub");
+  $(".top-actions .pill").textContent = t("pill");
+  $("#resetBtn").textContent = t("reset");
+  $(".welcome .eyebrow").textContent = t("eyebrow");
+  $(".welcome h2").innerHTML = t("h2");
+  $(".welcome p").textContent = t("intro");
+  $("#startBtn").innerHTML = t("start");
+  document.querySelectorAll(".stat").forEach((s, i) => {
+    s.querySelector("span").textContent = t("statLabels")[i];
+    if (i !== 1) s.querySelector("em").textContent = t("statEm")[i];
+  });
+  $(".hero .progress-label span").textContent = t("progress");
+  document.querySelectorAll(".section-head").forEach((h, i) => {
+    const s = t("sections")[i];
+    h.querySelector("h3").textContent = s[0];
+    h.querySelector("p").textContent = s[1];
+    if (s[2]) h.querySelector(".pill").textContent = s[2];
+  });
+  $("footer").textContent = t("footer");
+  $("#exitMission").textContent = t("exit");
+  render();
+}
+
+document.querySelectorAll(".lang-toggle button").forEach(b => {
+  b.onclick = () => {
+    lang = b.dataset.lang;
+    try { localStorage.setItem("pooAcademyLang", lang); } catch (e) {}
+    applyLang();
+  };
+});
+
+applyLang();
 </script>
 </body>
 </html>
